@@ -1,0 +1,6 @@
+{
+  "name": "Studio agent",
+  "description": "Runs Claude Code on a studio runner when an issue gets the 'agent' label, and opens a PR.",
+  "iconName": "octicon robot",
+  "categories": ["Automation"]
+}

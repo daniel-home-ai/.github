@@ -1,0 +1,6 @@
+{
+  "name": "Studio PR preview",
+  "description": "Builds the PR image on GitHub, runs it on studio at pr-<N>.<workshop domain> behind Cloudflare Access, removes it on close.",
+  "iconName": "octicon browser",
+  "categories": ["Deployment"]
+}

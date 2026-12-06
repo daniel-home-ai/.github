@@ -1,0 +1,46 @@
+# Studio PR preview. Private repositories only. The app must listen on APP_PORT inside its image.
+name: preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+permissions:
+  contents: read
+  packages: write
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}:pr-${{ github.event.number }}
+  APP_PORT: "3000"
+concurrency:
+  group: preview-${{ github.event.number }}
+jobs:
+  build:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image name
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: ${{ env.IMAGE }}
+  deploy:
+    needs: build
+    runs-on: [self-hosted, studio-deploy]
+    steps:
+      - name: Deploy
+        env:
+          PR: ${{ github.event.number }}
+        run: sudo /usr/local/sbin/preview up "$PR" "${IMAGE,,}" "$APP_PORT"
+  teardown:
+    if: github.event.action == 'closed'
+    runs-on: [self-hosted, studio-deploy]
+    steps:
+      - name: Remove
+        env:
+          PR: ${{ github.event.number }}
+        run: sudo /usr/local/sbin/preview down "$PR"

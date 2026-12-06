@@ -1,0 +1,15 @@
+name: Idea
+description: Something worth exploring later. Lands on the Ideas board.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: A few sentences are enough. Voice notes from Telegram arrive in the inbox repo instead.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it could matter
